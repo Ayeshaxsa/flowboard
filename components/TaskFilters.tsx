@@ -11,6 +11,7 @@ type Task = {
   description: string | null;
   status: "todo" | "in_progress" | "done";
   priority: "low" | "medium" | "high";
+  due_date: string | null;
 };
 
 export default function TaskFilters({
