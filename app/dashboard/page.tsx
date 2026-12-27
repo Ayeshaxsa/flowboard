@@ -1,34 +1,33 @@
 import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import LogoutButton from "@/components/LogoutButton";
 
 export default async function Dashboard() {
   const supabase = await createClient();
 
-  const { data: projects } = await supabase
-    .from("projects")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const { data, error } = await supabase.auth.getClaims();
+
+  if (error || !data?.claims?.sub) {
+    redirect("/login");
+  }
 
   return (
-    <main className="p-10">
-      <h1 className="text-4xl font-bold">
-        FlowBoard 🚀
-      </h1>
+    <main className="min-h-screen bg-gray-950 text-white p-10">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex justify-between items-center">
+          <h1 className="text-4xl font-bold">FlowBoard 🚀</h1>
+          <LogoutButton />
+        </div>
 
-      <p className="text-gray-500 mt-2">
-        Your projects
-      </p>
+        <div className="mt-10 bg-gray-900 p-6 rounded-xl">
+          <h2 className="text-2xl font-semibold">
+            Welcome to your dashboard!
+          </h2>
 
-      <div className="grid md:grid-cols-3 gap-4 mt-8">
-        {projects?.map((project) => (
-          <div
-            key={project.id}
-            className="border rounded-xl p-5"
-          >
-            <h2 className="font-bold">
-              {project.name}
-            </h2>
-          </div>
-        ))}
+          <p className="text-gray-400 mt-3">
+            User ID: {data.claims.sub}
+          </p>
+        </div>
       </div>
     </main>
   );
