@@ -4,8 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import EditProject from "@/components/EditProject";
 import TaskFilters from "@/components/TaskFilters";
-import Link from "next/link";
 import InviteMember from "@/components/InviteMember";
+import TeamMembers from "@/components/TeamMembers";
+import Link from "next/link";
 
 export default async function ProjectContent({
   projectId,
@@ -27,19 +28,30 @@ export default async function ProjectContent({
 
   const { data: project } = await supabase
     .from("projects")
-    .select("id, name, description")
+    .select("id, name, description, user_id")
     .eq("id", projectId)
     .maybeSingle();
 
   if (!project) notFound();
 
-  const { data: tasks, error } = await supabase
-    .from("tasks")
-    .select("id, title, description, status, priority")
-    .eq("project_id", projectId)
-    .order("created_at", { ascending: true });
+  const isOwner = project.user_id === userId;
 
-  if (error) throw new Error("Unable to load tasks");
+  const [tasksResult, membersResult] = await Promise.all([
+    supabase
+      .from("tasks")
+      .select("id, title, description, status, priority")
+      .eq("project_id", projectId)
+      .order("created_at", { ascending: true }),
+
+    supabase
+      .from("project_members")
+      .select("id, user_id, role")
+      .eq("project_id", projectId),
+  ]);
+
+  if (tasksResult.error || membersResult.error) {
+    throw new Error("Unable to load project data");
+  }
 
   return (
     <main className="min-h-screen bg-gray-950 text-white p-8">
@@ -56,15 +68,30 @@ export default async function ProjectContent({
             </p>
           </div>
 
-          <EditProject project={project} />
-          <InviteMember projectId={projectId} />
+          {isOwner && <EditProject project={project} />}
+        </div>
+
+        {isOwner && (
+          <div className="mt-8">
+            <InviteMember projectId={projectId} />
+          </div>
+        )}
+
+        <div className="mt-8">
+          <TeamMembers
+            members={membersResult.data || []}
+            projectId={projectId}
+            isOwner={isOwner}
+          />
         </div>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-bold mb-5">Project Tasks</h2>
+          <h2 className="text-2xl font-bold mb-5">
+            Project Tasks
+          </h2>
 
           <TaskFilters
-            tasks={tasks || []}
+            tasks={tasksResult.data || []}
             projectId={projectId}
             userId={userId}
           />
