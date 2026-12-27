@@ -1,7 +1,9 @@
+
 import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import TaskBoard from "@/components/TaskBoard";
+import EditProject from "@/components/EditProject";
+import TaskFilters from "@/components/TaskFilters";
 import Link from "next/link";
 
 export default async function ProjectContent({
@@ -33,14 +35,12 @@ export default async function ProjectContent({
 
   const { data: tasks, error } = await supabase
     .from("tasks")
-    .select("*")
+    .select("id, title, description, status, priority")
     .eq("project_id", projectId)
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
-  if (error) {
-    throw new Error("Unable to load tasks");
-  }
+  if (error) throw new Error("Unable to load tasks");
 
   return (
     <main className="min-h-screen bg-gray-950 text-white p-8">
@@ -49,19 +49,26 @@ export default async function ProjectContent({
           ← Back to Dashboard
         </Link>
 
-        <h1 className="text-4xl font-bold mt-6">{project.name}</h1>
+        <div className="flex flex-wrap justify-between items-center gap-4 mt-6">
+          <div>
+            <h1 className="text-4xl font-bold">{project.name}</h1>
+            <p className="text-gray-400 mt-2">
+              {project.description}
+            </p>
+          </div>
 
-        <p className="text-gray-400 mt-2">
-          {project.description}
-        </p>
+          <EditProject project={project} />
+        </div>
 
-        <div className="mt-10">
-          <TaskBoard
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold mb-5">Project Tasks</h2>
+
+          <TaskFilters
+            tasks={tasks || []}
             projectId={projectId}
-            initialTasks={tasks || []}
             userId={userId}
           />
-        </div>
+        </section>
       </div>
     </main>
   );
