@@ -9,6 +9,7 @@ import {
   LogOut,
 } from "lucide-react";
 import LogoutButton from "./LogoutButton";
+import Notifications from "./Notifications";
 
 export default function DashboardHeader() {
   const pathname = usePathname();
@@ -20,6 +21,7 @@ export default function DashboardHeader() {
 
   return (
     <header className="border-b border-gray-800 bg-gray-950">
+        <Notifications />
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         <Link href="/dashboard" className="text-2xl font-bold text-white">
           FlowBoard<span className="text-blue-500">.</span>
