@@ -7,6 +7,7 @@ import TaskFilters from "@/components/TaskFilters";
 import InviteMember from "@/components/InviteMember";
 import TeamMembers from "@/components/TeamMembers";
 import Link from "next/link";
+import RealtimeTasks from "@/components/RealtimeTasks";
 
 export default async function ProjectContent({
   projectId,
@@ -55,6 +56,7 @@ export default async function ProjectContent({
 
   return (
     <main className="min-h-screen bg-gray-950 text-white p-8">
+        <RealtimeTasks projectId={projectId} />
       <div className="max-w-7xl mx-auto">
         <Link href="/dashboard" className="text-blue-400">
           ← Back to Dashboard
