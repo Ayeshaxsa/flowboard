@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import EditProject from "@/components/EditProject";
 import TaskFilters from "@/components/TaskFilters";
 import Link from "next/link";
+import InviteMember from "@/components/InviteMember";
 
 export default async function ProjectContent({
   projectId,
@@ -28,7 +29,6 @@ export default async function ProjectContent({
     .from("projects")
     .select("id, name, description")
     .eq("id", projectId)
-    .eq("user_id", userId)
     .maybeSingle();
 
   if (!project) notFound();
@@ -37,7 +37,6 @@ export default async function ProjectContent({
     .from("tasks")
     .select("id, title, description, status, priority")
     .eq("project_id", projectId)
-    .eq("user_id", userId)
     .order("created_at", { ascending: true });
 
   if (error) throw new Error("Unable to load tasks");
@@ -58,6 +57,7 @@ export default async function ProjectContent({
           </div>
 
           <EditProject project={project} />
+          <InviteMember projectId={projectId} />
         </div>
 
         <section className="mt-10">

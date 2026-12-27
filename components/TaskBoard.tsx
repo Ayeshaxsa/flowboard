@@ -260,7 +260,6 @@ export default function TaskBoard({
       .update({ status: newStatus })
       .eq("id", task.id)
       .eq("project_id", projectId)
-      .eq("user_id", userId);
 
     if (error) {
       setTasks((prev) =>
