@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -19,6 +20,7 @@ type Task = {
   description: string | null;
   status: "todo" | "in_progress" | "done";
   priority: "low" | "medium" | "high";
+  due_date: string | null;
 };
 
 const columns = [
@@ -50,18 +52,22 @@ function TaskCard({
       className="bg-gray-800 rounded-xl p-4 mb-3 border border-gray-700"
     >
       <div className="flex justify-between gap-2">
-        <div
-          {...listeners}
-          {...attributes}
-          className="cursor-grab flex-1"
-        >
+        <div {...listeners} {...attributes} className="cursor-grab flex-1">
           <h3 className="font-semibold">{task.title}</h3>
+
           <p className="text-gray-400 text-sm mt-2">
             {task.description}
           </p>
+
           <span className="text-xs text-blue-400 mt-3 block">
             {task.priority.toUpperCase()}
           </span>
+
+          {task.due_date && (
+            <p className="text-xs text-yellow-400 mt-3">
+              📅 Due: {task.due_date}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -128,6 +134,7 @@ export default function TaskBoard({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<Task["priority"]>("medium");
+  const [dueDate, setDueDate] = useState("");
   const [editing, setEditing] = useState<Task | null>(null);
   const [saving, setSaving] = useState(false);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
@@ -148,6 +155,7 @@ export default function TaskBoard({
       title: title.trim(),
       description: description.trim() || null,
       priority,
+      due_date: dueDate || null,
     };
 
     const result = editing
@@ -187,6 +195,7 @@ export default function TaskBoard({
     setTitle("");
     setDescription("");
     setPriority("medium");
+    setDueDate("");
     setEditing(null);
   }
 
@@ -214,6 +223,7 @@ export default function TaskBoard({
     setTitle(task.title);
     setDescription(task.description || "");
     setPriority(task.priority);
+    setDueDate(task.due_date || "");
   }
 
   function getStatus(overId: string): Task["status"] | null {
@@ -230,9 +240,7 @@ export default function TaskBoard({
     setActiveTask(task ?? null);
   }
 
-  function handleDragOver(_event: DragOverEvent) {
-    // Status is committed on drag end.
-  }
+  function handleDragOver(_event: DragOverEvent) {}
 
   async function handleDragEnd(event: DragEndEvent) {
     setActiveTask(null);
@@ -259,7 +267,7 @@ export default function TaskBoard({
       .from("tasks")
       .update({ status: newStatus })
       .eq("id", task.id)
-      .eq("project_id", projectId)
+      .eq("project_id", projectId);
 
     if (error) {
       setTasks((prev) =>
@@ -310,6 +318,18 @@ export default function TaskBoard({
           <option value="high">High priority</option>
         </select>
 
+        <div>
+          <label className="text-gray-400 text-sm block mb-2">
+            Task due date
+          </label>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="w-full bg-gray-800 p-3 rounded-lg text-white"
+          />
+        </div>
+
         <div className="flex gap-3">
           <button
             disabled={saving}
@@ -326,6 +346,7 @@ export default function TaskBoard({
                 setTitle("");
                 setDescription("");
                 setPriority("medium");
+                setDueDate("");
               }}
               className="bg-gray-700 px-5 py-3 rounded-lg"
             >

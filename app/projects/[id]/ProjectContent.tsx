@@ -40,7 +40,7 @@ export default async function ProjectContent({
   const [tasksResult, membersResult] = await Promise.all([
     supabase
       .from("tasks")
-      .select("id, title, description, status, priority")
+      .select("id, title, description, status, priority, due_date")
       .eq("project_id", projectId)
       .order("created_at", { ascending: true }),
 
