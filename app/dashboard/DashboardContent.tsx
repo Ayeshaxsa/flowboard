@@ -1,39 +1,55 @@
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
-import LogoutButton from "@/components/LogoutButton";
 import { connection } from "next/server";
+import LogoutButton from "@/components/LogoutButton";
+import CreateProject from "@/components/CreateProject";
+import ProjectList from "@/components/ProjectList";
 
 export default async function DashboardContent() {
   await connection();
 
   const supabase = await createClient();
 
-  const { data, error } = await supabase.auth.getClaims();
+  const { data: claims, error: authError } =
+    await supabase.auth.getClaims();
 
-  if (error || !data?.claims?.sub) {
+  if (authError || !claims?.claims?.sub) {
     redirect("/login");
   }
 
-  return (
-    <main className="min-h-screen bg-gray-950 text-white p-10">
-      <div className="max-w-5xl mx-auto">
-        <div className="flex justify-between items-center">
-          <h1 className="text-4xl font-bold">
-            FlowBoard 🚀
-          </h1>
+  const { data: projects, error } = await supabase
+    .from("projects")
+    .select("id, name, description")
+    .eq("user_id", claims.claims.sub)
+    .order("created_at", { ascending: false });
 
+  if (error) {
+  console.error("Projects loading error:", error);
+  throw new Error(
+    `Unable to load projects: ${error.message}`
+  );
+}
+
+  return (
+    <main className="min-h-screen bg-gray-950 text-white p-8">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-4xl font-bold">FlowBoard 🚀</h1>
+            <p className="text-gray-400">Manage your projects</p>
+          </div>
           <LogoutButton />
         </div>
 
-        <div className="mt-10 bg-gray-900 p-6 rounded-xl">
-          <h2 className="text-2xl font-semibold">
-            Welcome to your dashboard!
-          </h2>
+        <section className="mt-10 bg-gray-900 p-6 rounded-xl">
+          <h2 className="text-xl font-bold mb-4">New Project</h2>
+          <CreateProject />
+        </section>
 
-          <p className="text-gray-400 mt-3">
-            User ID: {data.claims.sub}
-          </p>
-        </div>
+        <section className="mt-10">
+          <h2 className="text-2xl font-bold mb-5">Your Projects</h2>
+          <ProjectList projects={projects || []} />
+        </section>
       </div>
     </main>
   );
