@@ -72,7 +72,7 @@ export default function Signup() {
 
         <p className="text-gray-400 text-sm">
           Already have an account?{" "}
-          <Link href="/login" className="text-blue-400">
+          <Link href="/api/login" className="text-blue-400">
             Login
           </Link>
         </p>
